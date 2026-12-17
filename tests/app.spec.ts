@@ -134,3 +134,56 @@ test("untrusted input is text and ephemeral", async ({ page: p }) => {
     await p.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
 });
+test("custom rubric, score exports and data separation on mobile", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 375, height: 812 });
+  const click = (name: string) =>
+    p.getByRole("button", { name, exact: true }).click();
+  await click("Open builder");
+  const add = async (name: string) => {
+    await p.getByLabel("Required competency").fill(name);
+    await click("Add criterion");
+  };
+  await add("communication");
+  await expect(p.getByLabel("Expected behavior")).toHaveValue(/clarify/);
+  await add("Quality control");
+  await p
+    .getByLabel("Expected behavior")
+    .last()
+    .fill("compare records to original invoices");
+  await p
+    .getByRole("combobox", { name: "Competency", exact: true })
+    .selectOption("Quality control");
+  await p
+    .getByLabel("Custom question")
+    .fill("How would you reconcile an invoice?");
+  await click("Add question");
+  await click("Scorecard");
+  await p.getByRole("radio").last().check();
+  await p.getByLabel("Supporting evidence").last().fill("=PRIVATE_TEST()");
+  await click("Preview scorecard");
+  const preview = p.locator("dialog pre");
+  await expect(preview).toContainText("Rating: Unrated");
+  await expect(preview).toContainText("Rating: 5");
+  expect(
+    (
+      await new AxeBuilder({ page: p })
+        .include("dialog")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations.map((v) => v.id),
+  ).toEqual([]);
+  for (const format of ["CSV", "TXT"]) {
+    const [d] = await Promise.all([p.waitForEvent("download"), click(format)]);
+    const content = await readFile(await d.path(), "utf8");
+    expect(content).toContain(
+      format === "CSV" ? "'=PRIVATE_TEST()" : "=PRIVATE_TEST()",
+    );
+  }
+  await click("Close preview");
+  await p.locator("nav button").nth(1).click();
+  await click("Generate guide");
+  await expect(preview).not.toContainText("PRIVATE_TEST");
+  await expect(preview).toContainText("reconcile an invoice");
+});

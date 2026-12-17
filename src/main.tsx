@@ -139,8 +139,10 @@ function App() {
       confirm(
         "Remove this criterion and any associated rating and notes? Questions will stay in the guide.",
       )
-    )
+    ) {
+      if (customSkill === criteria[i].skill) K(competencies[0]);
       set({ ...p, criteria: criteria.filter((_, j) => i !== j) });
+    }
   }
   function move(i: number, d: number) {
     const a = [...questions];
@@ -192,7 +194,11 @@ function App() {
           )
         )
           return;
-        set({ ...p, criteria: [...criteria, criterion(extra.trim())] });
+        const name =
+          competencies.find(
+            (s) => s.toLowerCase() === extra.trim().toLowerCase(),
+          ) ?? extra.trim();
+        set({ ...p, criteria: [...criteria, criterion(name)] });
         E("");
       }}
     >
