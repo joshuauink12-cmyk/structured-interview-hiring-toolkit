@@ -48,4 +48,4 @@ Playwright starts the production preview on port 4187. Set `SHOTS=1` to refresh 
 
 ## Publishing
 
-GitHub Pages serves the committed `docs/` directory on `main` using relative asset URLs. Run the build before committing and include the regenerated directory. No paid services, server or deployment credentials are required by the app. Font and icon licenses are included in `public/` and copied into the site.
+GitHub Pages serves the root of `gh-pages`. The branch contains the contents of the production `docs/` directory from `main`, with relative asset URLs. Run the build before committing, include the regenerated directory and publish its contents to the Pages branch after verification. No paid services, server or deployment credentials are required by the app. Font and icon licenses are included in `public/` and copied into the site.
